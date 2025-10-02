@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Liberia Scholarship Portal</title>
+<style>
+  body { font-family: Arial, sans-serif; margin:0; padding:0; background:#f9f9f9; }
+  header { background:#2a2a72; color:white; padding:1rem; text-align:center; }
+  nav a { color:white; margin:0 0.5rem; text-decoration:none; }
+  .hero { background:#e0e0ff; padding:2rem; text-align:center; }
+  .hero h2 { margin-bottom:1rem; }
+  .cta { display:inline-block; background:#2a2a72; color:white; padding:0.5rem 1rem; text-decoration:none; border-radius:5px; }
+  #scholarship-list { padding:2rem; }
+  #searchBox, select.filter { width:100%; max-width:400px; padding:0.5rem; margin-bottom:1rem; display:block; margin-left:auto; margin-right:auto; }
+  #filters { display:flex; gap:1rem; justify-content:center; margin-bottom:1rem; flex-wrap:wrap; }
+  #scholarships { display:flex; flex-wrap:wrap; gap:1rem; justify-content:center; }
+  .sch-card { background:white; border:1px solid #ccc; padding:1rem; width:300px; border-radius:5px; box-shadow:0 2px 5px rgba(0,0,0,0.1); position:relative; }
+  .sch-card h3 { margin-top:0; }
+  .sch-card a { display:inline-block; margin-top:0.5rem; padding:0.3rem 0.6rem; background:#2a2a72; color:white; text-decoration:none; border-radius:3px; }
+  #applyForm { padding:2rem; background:#f0f0f0; max-width:600px; margin:2rem auto; border-radius:5px; }
+  #applyForm h2 { text-align:center; margin-bottom:1rem; }
+  #applyForm form input, #applyForm form select, #applyForm form textarea, #applyForm form button {
+    width:100%; padding:0.5rem; margin-bottom:1rem; border-radius:5px; border:1px solid #ccc;
+  }
+  #applyForm form button { background:#2a2a72; color:white; border:none; cursor:pointer; }
+  footer { background:#2a2a72; color:white; text-align:center; padding:1rem; margin-top:2rem; }
+  /* Modal Styles */
+  .modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); justify-content:center; align-items:center; z-index:1000; }
+  .modal-content { background:white; padding:2rem; border-radius:5px; max-width:500px; width:90%; position:relative; }
+  .close { position:absolute; top:10px; right:15px; cursor:pointer; font-size:18px; }
+  .tag { display:inline-block; background:#2a2a72; color:white; padding:2px 5px; margin-right:3px; border-radius:3px; font-size:12px; }
+  .deadline-close { color:red; font-weight:bold; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Liberia Scholarship Portal</h1>
+  <nav>
+    <a href="#">Home</a> | 
+    <a href="#applyForm">Apply</a> | 
+    <a href="#">About</a> | 
+    <a href="#">Contact</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <h2>Scholarships for Liberian Students — Find & apply in one place</h2>
+  <a href="#scholarship-list" class="cta">Browse Scholarships</a>
+  <a href="#" class="cta" style="background:#444;">Post a Scholarship</a>
+</section>
+
+<section id="scholarship-list">
+  <input type="text" id="searchBox" placeholder="Search scholarships">
+  <div id="filters">
+    <select id="levelFilter" class="filter">
+      <option value="">All Levels</option>
+      <option>Undergraduate</option>
+      <option>Masters</option>
+      <option>PhD</option>
+    </select>
+    <select id="countryFilter" class="filter">
+      <option value="">All Countries</option>
+      <option>Liberia</option>
+      <option>USA</option>
+      <option>Ghana</option>
+    </select>
+    <select id="typeFilter" class="filter">
+      <option value="">All Types</option>
+      <option>Full</option>
+      <option>Partial</option>
+    </select>
+  </div>
+  <div id="scholarships"></div>
+</section>
+
+<!-- Scholarship Detail Modal -->
+<div id="modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <h3 id="modalTitle"></h3>
+    <p id="modalDescription"></p>
+    <p><strong>Level:</strong> <span id="modalLevel"></span></p>
+    <p><strong>Country:</strong> <span id="modalCountry"></span></p>
+    <p><strong>Type:</strong> <span id="modalType"></span></p>
+    <p><strong>Deadline:</strong> <span id="modalDeadline"></span></p>
+    <p><strong>Eligibility:</strong> <span id="modalEligibility"></span></p>
+    <p><strong>Benefits:</strong> <span id="modalBenefits"></span></p>
+    <p><strong>Required Documents:</strong> <span id="modalDocuments"></span></p>
+    <a href="#applyForm" class="cta" id="modalApplyBtn">Apply Now</a>
+  </div>
+</div>
+
+<section id="applyForm">
+  <h2>Apply for a Scholarship</h2>
+  <form id="applicationForm">
+    <input type="text" placeholder="Full Name" name="name" required>
+    <input type="email" placeholder="Email" name="email" required>
+    <input type="tel" placeholder="Phone" name="phone" required>
+    <input type="text" placeholder="Country of Residence" name="country" required>
+    <select name="level" required>
+      <option value="">Select Level</option>
+      <option>Undergraduate</option>
+      <option>Masters</option>
+      <option>PhD</option>
+    </select>
+    <input type="file" name="cv" accept=".pdf,.doc,.docx" required>
+    <input type="file" name="transcript" accept=".pdf,.doc,.docx" required>
+    <textarea placeholder="Cover Letter" name="message"></textarea>
+    <input type="text" name="scholarship" id="scholarshipField" placeholder="Scholarship Applying To" readonly>
+    <button type="submit">Submit</button>
+  </form>
+</section>
+
+<footer>
+  <p>Contact us | Social Links</p>
+  <small>Note: Please verify each scholarship independently before applying.</small>
+</footer>
+
+<script>
+const scholarships = [
+  {
+    "id":1,
+    "title":"Liberia Undergraduate Excellence Scholarship",
+    "description":"Full tuition scholarship for top undergraduates.",
+    "level":"Undergraduate",
+    "country":"Liberia",
+    "type":"Full",
+    "deadline":"2025-12-31",
+    "eligibility":"GPA 3.5+, community service experience",
+    "benefits":"Full tuition, stipend, mentorship",
+    "documents":["CV","Transcript","Recommendation Letter"]
+  },
+  {
+    "id":2,
+    "title":"Masters Leadership Scholarship",
+    "description":"Partial funding for leadership programs abroad.",
+    "level":"Masters",
+    "country":"USA",
+    "type":"Partial",
+    "deadline":"2025-11-15",
+    "eligibility":"Leadership experience, GPA 3.2+",
+    "benefits":"50% tuition coverage",
+    "documents":["CV","Transcript","Essay"]
+  },
+  {
+    "id":3,
+    "title":"West Africa PhD Research Grant",
+    "description":"Research funding for PhD students in West Africa.",
+    "level":"PhD",
+    "country":"Ghana",
+    "type":"Full",
+    "deadline":"2025-10-10",
+    "eligibility":"PhD admission, research proposal",
+    "benefits":"Full research funding, travel stipend",
+    "documents":["CV","Transcript","Research Proposal"]
+  }
+];
+
+const container = document.getElementById("scholarships");
+const searchBox = document.getElementById("searchBox");
+const levelFilter = document.getElementById("levelFilter");
+const countryFilter = document.getElementById("countryFilter");
+const typeFilter = document.getElementById("typeFilter");
+
+function renderScholarships(list){
+  container.innerHTML="";
+  list.forEach(s=>{
+    const card=document.createElement("div");
+    card.className="sch-card";
+    const deadlineDate = new Date(s.deadline);
+    const today = new Date();
+    const deadlineClass = (deadlineDate - today < 15*24*60*60*1000) ? "deadline-close" : "";
+    card.innerHTML=`
+      <h3>${s.title}</h3>
+      <p>${s.description}</p>
+      <p>
+        <span class="tag">${s.level}</span>
+        <span class="tag">${s.country}</span>
+        <span class="tag">${s.type}</span>
+      </p>
+      <p class="${deadlineClass}">Deadline: ${s.deadline}</p>
+      <a href="#" class="viewDetail" data-id="${s.id}">View</a>
+      <a href="#applyForm" class="applyBtn" data-id="${s.id}">Apply</a>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function filterScholarships() {
+  const query = searchBox.value.toLowerCase();
+  const level = levelFilter.value;
+  const country = countryFilter.value;
+  const type = typeFilter.value;
+  const filtered = scholarships.filter(s =>
+    (!query || s.title.toLowerCase().includes(query) || s.description.toLowerCase().includes(query)) &&
+    (!level || s.level === level) &&
+    (!country || s.country === country) &&
+    (!type || s.type === type)
+  );
+  renderScholarships(filtered);
+}
+
+searchBox.addEventListener("input", filterScholarships);
+levelFilter.addEventListener("change", filterScholarships);
+countryFilter.addEventListener("change", filterScholarships);
+typeFilter.addEventListener("change", filterScholarships);
+
+renderScholarships(scholarships);
+
+// Modal
+const modal = document.getElementById("modal");
+const modalClose = document.querySelector(".close");
+const modalTitle = document.getElementById("modalTitle");
+const modalDescription = document.getElementById("modalDescription");
+const modalLevel = document.getElementById("modalLevel");
+const modalCountry = document.getElementById("modalCountry");
+const modalType = document.getElementById("modalType");
+const modalDeadline = document.getElementById("modalDeadline");
+const modalEligibility = document.getElementById("modalEligibility");
+const modalBenefits = document.getElementById("modalBenefits");
+const modalDocuments = document.getElementById("modalDocuments");
+const modalApplyBtn = document.getElementById("modalApplyBtn");
+
+let currentScholarship = null;
+
+container.addEventListener("click", e=>{
+  if(e.target.classList.contains("viewDetail")){
+    e.preventDefault();
+    const id = e.target.dataset.id;
+    const s = scholarships.find(x=>x.id==id);
+    currentScholarship = s;
+    modalTitle.textContent = s.title;
+    modalDescription.textContent = s.description;
+    modalLevel.textContent = s.level;
+    modalCountry.textContent = s.country;
+    modalType.textContent = s.type;
+    modalDeadline.textContent = s.deadline;
+    modalEligibility.textContent = s.eligibility;
+    modalBenefits.textContent = s.benefits;
+    modalDocuments.textContent = s.documents.join(", ");
+    modalApplyBtn.setAttribute("data-id", s.id);
+    modal.style.display = "flex";
+  }
+  if(e.target.classList.contains("applyBtn")){
+    e.preventDefault();
+    const id = e.target.dataset.id;
+    const s = scholarships.find(x=>x.id==id);
+    document.getElementById("scholarshipField").value = s.title;
+    document.getElementById("applyForm").scrollIntoView({behavior:"smooth"});
+  }
+});
+
+modalApplyBtn.addEventListener("click", function(e){
+  if(currentScholarship){
+    document.getElementById("scholarshipField").value = currentScholarship.title;
+    document.getElementById("applyForm").scrollIntoView({behavior:"smooth"});
+  }
+  modal.style.display = "none";
+});
+
+modalClose.addEventListener("click", ()=>{ modal.style.display="none"; });
+window.addEventListener("click", e=>{ if(e.target==modal) modal.style.display="none"; });
+
+// Apply form submit (static, downloads JSON)
+const form = document.getElementById("applicationForm");
+form.addEventListener("submit", (e)=>{
+  e.preventDefault();
+  const formData = new FormData(form);
+  const obj = {};
+  formData.forEach((v,k)=>{ obj[k]=v; });
+  const blob = new Blob([JSON.stringify(obj, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'application.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  form.reset();
+  alert("Application saved as JSON! (In production, this would be sent to backend or email.)");
+});
+</script>
+
+</body>
+</html>
